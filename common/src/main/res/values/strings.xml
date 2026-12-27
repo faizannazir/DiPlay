@@ -1152,4 +1152,9 @@
     <string name="settings_cluster_song_worker_hint">Keeps one writer running over ADB instead of starting one for each update, and takes the music source ID from the car’s own software. Try it if the music card does not update; leave it off if it already works. Applies at once.</string>
     <string name="settings_ambient_short_beats">Keep short beats</string>
     <string name="settings_ambient_short_beats_description">A beat that falls between two lamp updates still reaches the lamps. The lamps may pulse more often. Changes apply after saving.</string>
+    <string name="settings_choose_connection_method">Choose connection method</string>
+    <string name="settings_guided_setup">Guided setup</string>
+    <string name="settings_connection_status_heading">Connection status</string>
+    <string name="settings_usb_connection_method">USB Cable</string>
+    <string name="settings_usb_connection_method_desc">Simple, stable wired connection using a USB data cable.</string>
 </resources>

@@ -1053,4 +1053,9 @@
     <string name="settings_cluster_song_worker_hint">Держит один процесс записи через ADB вместо запуска нового при каждом обновлении и берёт ID источника музыки из собственного ПО автомобиля. Попробуйте, если музыкальная карточка не обновляется; оставьте выключенным, если она уже работает. Применяется сразу.</string>
     <string name="settings_ambient_short_beats">Сохранять короткие удары</string>
     <string name="settings_ambient_short_beats_description">Короткий удар, попавший между двумя обновлениями подсветки, всё равно до неё доходит. Подсветка может пульсировать чаще. Изменения применяются после сохранения.</string>
+    <string name="settings_choose_connection_method">Выберите способ подключения</string>
+    <string name="settings_guided_setup">Пошаговая настройка</string>
+    <string name="settings_connection_status_heading">Статус подключения</string>
+    <string name="settings_usb_connection_method">Кабель USB</string>
+    <string name="settings_usb_connection_method_desc">Простое и стабильное проводное подключение через кабель передачи данных USB.</string>
 </resources>

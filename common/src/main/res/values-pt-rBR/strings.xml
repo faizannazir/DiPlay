@@ -1149,4 +1149,9 @@
     <string name="settings_cluster_song_worker_hint">Mantém um único gravador rodando pelo ADB em vez de iniciar um a cada atualização, e pega o ID da fonte de música do próprio software do carro. Experimente se o cartão de música não atualizar; deixe desligado se ele já funciona. Vale na hora.</string>
     <string name="settings_ambient_short_beats">Manter batidas curtas</string>
     <string name="settings_ambient_short_beats_description">Uma batida que cai entre duas atualizações das lâmpadas também chega a elas. As lâmpadas podem pulsar com mais frequência. As mudanças valem após salvar.</string>
+    <string name="settings_choose_connection_method">Escolha o método de conexão</string>
+    <string name="settings_guided_setup">Configuração guiada</string>
+    <string name="settings_connection_status_heading">Status da conexão</string>
+    <string name="settings_usb_connection_method">Cabo USB</string>
+    <string name="settings_usb_connection_method_desc">Conexão com fio simples e estável usando um cabo de dados USB.</string>
 </resources>

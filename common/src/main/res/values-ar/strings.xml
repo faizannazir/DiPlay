@@ -1098,4 +1098,9 @@
     <string name="settings_cluster_song_worker_hint">يُبقي كاتبًا واحدًا يعمل عبر ADB بدلًا من تشغيل كاتب جديد لكل تحديث، ويأخذ معرّف مصدر الموسيقى من برنامج السيارة نفسه. جرّبه إذا لم تتحدّث بطاقة الموسيقى، واتركه متوقفًا إذا كانت تعمل. يُطبَّق فورًا.</string>
     <string name="settings_ambient_short_beats">الاحتفاظ بالإيقاعات القصيرة</string>
     <string name="settings_ambient_short_beats_description">الإيقاع الذي يقع بين تحديثين للإضاءة يصل إليها أيضًا. قد تنبض الإضاءة أكثر. تُطبق التغييرات بعد الحفظ.</string>
+    <string name="settings_choose_connection_method">اختر طريقة الاتصال</string>
+    <string name="settings_guided_setup">الإعداد الإرشادي</string>
+    <string name="settings_connection_status_heading">حالة الاتصال</string>
+    <string name="settings_usb_connection_method">كابل USB</string>
+    <string name="settings_usb_connection_method_desc">اتصال سلكي بسيط ومستقر باستخدام كابل USB لنقل البيانات.</string>
 </resources>
