@@ -170,14 +170,24 @@ class ConnectionSetupUiTest {
         DiPlayPreferences.savePhone(context, "11:22:33:44:55:66", "Driver iPhone")
         AirPlayPersistence.saveWirelessEnabled(context, true)
         val wirelessScreen = openSetup()
+        // Unit tests run without bundled offline-mfi assets, so DiPlayBootstrap sets setupError.
+        assertTrue(texts(wirelessScreen).contains(wirelessScreen.getString(R.string.setup_needs_attention)))
+        assertFalse(buttons(wirelessScreen).single { it.text.toString() == wirelessScreen.getString(R.string.connect_phone) }.isEnabled)
+
+        ReflectionHelpers.setField(wirelessScreen, "setupError", null)
+        ReflectionHelpers.callInstanceMethod<Unit>(wirelessScreen, "render")
+        shadowOf(Looper.getMainLooper()).idle()
         val expectedReady = "${wirelessScreen.getString(R.string.status_ready_for_prefix)}Driver iPhone"
         assertTrue(texts(wirelessScreen).contains(expectedReady))
-        assertTrue(buttons(wirelessScreen).any { it.text.toString() == wirelessScreen.getString(R.string.connect_phone) })
+        assertTrue(buttons(wirelessScreen).single { it.text.toString() == wirelessScreen.getString(R.string.connect_phone) }.isEnabled)
 
         AirPlayPersistence.saveWirelessEnabled(context, false)
         val usbScreen = openSetup()
+        ReflectionHelpers.setField(usbScreen, "setupError", null)
+        ReflectionHelpers.callInstanceMethod<Unit>(usbScreen, "render")
+        shadowOf(Looper.getMainLooper()).idle()
         assertTrue(texts(usbScreen).contains(usbScreen.getString(R.string.ready_when_you_are)))
-        assertTrue(buttons(usbScreen).any { it.text.toString() == usbScreen.getString(R.string.connect_with_usb) })
+        assertTrue(buttons(usbScreen).single { it.text.toString() == usbScreen.getString(R.string.connect_with_usb) }.isEnabled)
     }
 
     @Test

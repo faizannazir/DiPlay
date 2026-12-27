@@ -4182,6 +4182,13 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         }
     }
 
+    private fun connectionSetupButton(title: String, primary: Boolean, click: () -> Unit) =
+        button(title, primary, click).apply {
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            minimumHeight = dp(56)
+            minHeight = dp(56)
+        }
+
     private fun connectionMethodSelector(
         parent: LinearLayout,
         wirelessEnabled: Boolean,
@@ -4208,54 +4215,72 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             null,
         )
         val wide = resources.configuration.screenWidthDp >= 850
-        val choices = if (wide) row().apply { gravity = Gravity.TOP } else column()
-        parent.addView(choices)
+        val buttonRow = if (wide) row().apply { gravity = Gravity.FILL_VERTICAL } else null
+        val descRow = if (wide) row().apply { gravity = Gravity.TOP } else null
+        val stacked = if (wide) null else column()
+        if (wide) {
+            parent.addView(buttonRow, settingsButtonLayout(topMarginDp = CONTROL_GAP_DP))
+            parent.addView(descRow)
+        } else {
+            parent.addView(stacked)
+        }
         candidateModes.forEachIndexed { index, candidateMode ->
-            val option = column()
-            choices.addView(option, if (wide) LinearLayout.LayoutParams(0, -2, 1f).apply {
-                if (index > 0) marginStart = dp(CONTROL_GAP_DP)
-            } else LinearLayout.LayoutParams(-1, -2))
             val isSelected = if (candidateMode == null) !wirelessEnabled else (wirelessEnabled && activeMode == candidateMode)
             val usable = candidateMode != WirelessHotspotMode.WIFI_P2P || wifiDirect
             val choiceText = "${if (isSelected) "✓  " else ""}${titles[index]}"
-            if (!usable) {
-                option.addView(
-                    actionButton(choiceText, false) {}.apply { isEnabled = false; setTextColor(MUTED) },
-                    matchButton(CONTROL_GAP_DP, 56),
-                )
-                option.addView(label(descriptions[index], 14, WARNING).apply { setPadding(0, dp(4), 0, dp(12)) })
-                return@forEachIndexed
-            }
-            option.addView(button(choiceText, isSelected) {
-                when (candidateMode) {
-                    null -> {
-                        pendingCarHotspotSetup = false
-                        AirPlayPersistence.saveWirelessEnabled(this, false)
-                        render()
-                    }
-                    WirelessHotspotMode.MANUAL -> {
-                        AirPlayPersistence.saveWirelessEnabled(this, true)
-                        pendingCarHotspotSetup = true
-                        render()
-                    }
-                    WirelessHotspotMode.EXISTING_WIFI -> {
-                        askHotspotCredentials(existingWifi = true) { ssid, password, _, interfaceName ->
-                            AirPlayPersistence.saveWirelessEnabled(this, true)
-                            AirPlayPersistence.saveExistingWifiCredentials(this, ssid, password)
-                            AirPlayPersistence.saveExistingWifiInterface(this, interfaceName)
-                            pendingCarHotspotSetup = false
-                            applyWirelessLink(WirelessHotspotMode.EXISTING_WIFI)
-                        }
-                    }
-                    WirelessHotspotMode.WIFI_P2P -> {
-                        AirPlayPersistence.saveWirelessEnabled(this, true)
-                        pendingCarHotspotSetup = false
-                        applyWirelessLink(WirelessHotspotMode.WIFI_P2P)
-                    }
-                    else -> Unit
+            val btn = if (!usable) {
+                actionButton(choiceText, false) {}.apply {
+                    isEnabled = false
+                    setTextColor(MUTED)
+                    setPadding(dp(16), dp(10), dp(16), dp(10))
+                    minimumHeight = dp(56)
+                    minHeight = dp(56)
                 }
-            }, matchButton(CONTROL_GAP_DP, 56))
-            option.addView(label(descriptions[index], 14, MUTED).apply { setPadding(0, dp(4), 0, dp(12)) })
+            } else {
+                connectionSetupButton(choiceText, isSelected) {
+                    when (candidateMode) {
+                        null -> {
+                            pendingCarHotspotSetup = false
+                            AirPlayPersistence.saveWirelessEnabled(this, false)
+                            render()
+                        }
+                        WirelessHotspotMode.MANUAL -> {
+                            AirPlayPersistence.saveWirelessEnabled(this, true)
+                            pendingCarHotspotSetup = true
+                            render()
+                        }
+                        WirelessHotspotMode.EXISTING_WIFI -> {
+                            askHotspotCredentials(existingWifi = true) { ssid, password, _, interfaceName ->
+                                AirPlayPersistence.saveWirelessEnabled(this, true)
+                                AirPlayPersistence.saveExistingWifiCredentials(this, ssid, password)
+                                AirPlayPersistence.saveExistingWifiInterface(this, interfaceName)
+                                pendingCarHotspotSetup = false
+                                applyWirelessLink(WirelessHotspotMode.EXISTING_WIFI)
+                            }
+                        }
+                        WirelessHotspotMode.WIFI_P2P -> {
+                            AirPlayPersistence.saveWirelessEnabled(this, true)
+                            pendingCarHotspotSetup = false
+                            applyWirelessLink(WirelessHotspotMode.WIFI_P2P)
+                        }
+                        else -> Unit
+                    }
+                }
+            }
+            val desc = label(descriptions[index], 14, if (!usable) WARNING else MUTED).apply {
+                setPadding(0, dp(4), 0, dp(12))
+            }
+            if (wide) {
+                buttonRow!!.addView(btn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
+                    if (index > 0) marginStart = dp(CONTROL_GAP_DP)
+                })
+                descRow!!.addView(desc, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    if (index > 0) marginStart = dp(CONTROL_GAP_DP)
+                })
+            } else {
+                stacked!!.addView(btn, settingsButtonLayout(topMarginDp = CONTROL_GAP_DP))
+                stacked.addView(desc)
+            }
         }
     }
 
@@ -4267,19 +4292,19 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             null -> {
                 parent.addView(label("1. " + getString(R.string.use_a_usb_data_cable_and_the_car_s_usb_data_port_unlock_yo), 16, MUTED))
                 parent.addView(space(CONTROL_GAP_DP))
-                parent.addView(button(getString(R.string.review_app_permissions), false, reviewPermissions), matchButton(0, 56))
+                parent.addView(connectionSetupButton(getString(R.string.review_app_permissions), false, reviewPermissions), settingsButtonLayout())
             }
             WirelessHotspotMode.MANUAL -> {
                 parent.addView(label(getString(R.string.s_1_open_car_hotspot_settings_turn_the_hotspot_on_and_sele), 16, MUTED).apply { setPadding(0, dp(8), 0, dp(12)) })
-                parent.addView(button(getString(R.string.open_car_hotspot_settings), false) { openCarWifiSettings() }, matchButton(0, 56))
+                parent.addView(connectionSetupButton(getString(R.string.open_car_hotspot_settings), false) { openCarWifiSettings() }, settingsButtonLayout())
                 val detailsMissing = carHotspotDetailsMissing()
-                parent.addView(button(if (detailsMissing) getString(R.string.save_hotspot_details_and_use_this_mode) else "${getString(R.string.edit_saved_hotspot_prefix)}${storedSsid()}", false) {
+                parent.addView(connectionSetupButton(if (detailsMissing) getString(R.string.save_hotspot_details_and_use_this_mode) else "${getString(R.string.edit_saved_hotspot_prefix)}${storedSsid()}", false) {
                     askHotspotCredentials { ssid, password, security, interfaceName ->
                         saveHotspotCredentials(ssid, password, security, interfaceName)
                         pendingCarHotspotSetup = false
                         applyWirelessLink(WirelessHotspotMode.MANUAL)
                     }
-                }, matchButton(CONTROL_GAP_DP, 56))
+                }, settingsButtonLayout(topMarginDp = CONTROL_GAP_DP))
                 parent.addView(label(if (detailsMissing) getString(R.string.finish_setup_save_your_hotspot_details_to_use_this_mode) else if (carHotspotOff()) getString(R.string.hotspot_details_off) else getString(R.string.hotspot_details_saved), 15, if (detailsMissing || carHotspotOff()) WARNING else MUTED).apply { setPadding(0, dp(12), 0, 0) })
                 if (CarHotspotConfigWrite.supported()) {
                     searchIndexSink?.add(getString(R.string.settings_car_hotspot_config_title))
@@ -4310,7 +4335,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 }
                 val join = hotspotJoinControls ?: HotspotJoinControls(this,
                     { CarPlayBackgroundSession.hasSession() }, beforeAction = { startupHotspotCancelled = true },
-                    labelFactory = { label(it, 15, MUTED) }, buttonFactory = { title, click -> button(title, false, click) })
+                    labelFactory = { label(it, 15, MUTED) }, buttonFactory = { title, click -> connectionSetupButton(title, false, click) })
                     .also { hotspotJoinControls = it }
                 parent.addView(join.build())
                 toggle(parent, getString(R.string.settings_wifi_direct_scan_pause),
@@ -4322,38 +4347,38 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 parent.addView(space(CONTROL_GAP_DP))
                 parent.addView(label(getString(R.string.pair_your_iphone), 18, TEXT, true))
                 parent.addView(label(getString(R.string.keep_bluetooth_and_wi_fi_on_your_iphone_pair_with_the_car), 15, MUTED).apply { setPadding(0, dp(4), 0, dp(8)) })
-                parent.addView(button(chooseIphoneTitle(), false) { choosePhone() }, matchButton(CONTROL_GAP_DP, 56))
-                parent.addView(button(getString(R.string.review_app_permissions), false, reviewPermissions), matchButton(CONTROL_GAP_DP, 56))
+                parent.addView(connectionSetupButton(chooseIphoneTitle(), false) { choosePhone() }, settingsButtonLayout(topMarginDp = CONTROL_GAP_DP))
+                parent.addView(connectionSetupButton(getString(R.string.review_app_permissions), false, reviewPermissions), settingsButtonLayout(topMarginDp = CONTROL_GAP_DP))
             }
             WirelessHotspotMode.EXISTING_WIFI -> {
                 parent.addView(label("1. " + getString(R.string.existing_wifi_instructions), 16, MUTED))
-                parent.addView(button(getString(R.string.open_car_wi_fi_settings), false) { openCarClientWifiSettings() }, matchButton(CONTROL_GAP_DP, 56))
+                parent.addView(connectionSetupButton(getString(R.string.open_car_wi_fi_settings), false) { openCarClientWifiSettings() }, settingsButtonLayout(topMarginDp = CONTROL_GAP_DP))
                 parent.addView(space(CONTROL_GAP_DP))
                 parent.addView(label("2. " + getString(R.string.existing_wifi_details), 16, MUTED))
-                parent.addView(button(getString(R.string.existing_wifi_details), false) {
+                parent.addView(connectionSetupButton(getString(R.string.existing_wifi_details), false) {
                     askHotspotCredentials(existingWifi = true) { ssid, password, _, interfaceName ->
                         AirPlayPersistence.saveExistingWifiCredentials(this, ssid, password)
                         AirPlayPersistence.saveExistingWifiInterface(this, interfaceName)
                         toast(getString(R.string.saved_for_your_next_connection))
                     }
-                }, matchButton(CONTROL_GAP_DP, 56))
+                }, settingsButtonLayout(topMarginDp = CONTROL_GAP_DP))
                 parent.addView(space(CONTROL_GAP_DP))
                 parent.addView(label("3. " + getString(R.string.pair_your_iphone), 16, MUTED))
                 parent.addView(label(getString(R.string.keep_bluetooth_and_wi_fi_on_your_iphone_pair_with_the_car), 15, MUTED).apply { setPadding(0, dp(4), 0, dp(8)) })
-                parent.addView(button(chooseIphoneTitle(), false) { choosePhone() }, matchButton(CONTROL_GAP_DP, 56))
-                parent.addView(button(getString(R.string.review_app_permissions), false, reviewPermissions), matchButton(CONTROL_GAP_DP, 56))
+                parent.addView(connectionSetupButton(chooseIphoneTitle(), false) { choosePhone() }, settingsButtonLayout(topMarginDp = CONTROL_GAP_DP))
+                parent.addView(connectionSetupButton(getString(R.string.review_app_permissions), false, reviewPermissions), settingsButtonLayout(topMarginDp = CONTROL_GAP_DP))
             }
             WirelessHotspotMode.WIFI_P2P -> {
                 if (!WifiDirectSupport.available(this)) {
                     parent.addView(label(getString(R.string.settings_wifi_direct_unsupported_help), 16, WARNING))
                 } else {
                     parent.addView(label("1. " + getString(R.string.turn_the_car_s_wi_fi_switch_on_allow_location_nearby_devic), 16, MUTED))
-                    parent.addView(button(getString(R.string.open_car_wi_fi_settings), false) { openCarClientWifiSettings() }, matchButton(CONTROL_GAP_DP, 56))
+                    parent.addView(connectionSetupButton(getString(R.string.open_car_wi_fi_settings), false) { openCarClientWifiSettings() }, settingsButtonLayout(topMarginDp = CONTROL_GAP_DP))
                     parent.addView(space(CONTROL_GAP_DP))
                     parent.addView(label("2. " + getString(R.string.pair_your_iphone), 16, MUTED))
                     parent.addView(label(getString(R.string.keep_bluetooth_and_wi_fi_on_your_iphone_pair_with_the_car), 15, MUTED).apply { setPadding(0, dp(4), 0, dp(8)) })
-                    parent.addView(button(chooseIphoneTitle(), false) { choosePhone() }, matchButton(CONTROL_GAP_DP, 56))
-                    parent.addView(button(getString(R.string.review_app_permissions), false, reviewPermissions), matchButton(CONTROL_GAP_DP, 56))
+                    parent.addView(connectionSetupButton(chooseIphoneTitle(), false) { choosePhone() }, settingsButtonLayout(topMarginDp = CONTROL_GAP_DP))
+                    parent.addView(connectionSetupButton(getString(R.string.review_app_permissions), false, reviewPermissions), settingsButtonLayout(topMarginDp = CONTROL_GAP_DP))
                     parent.addView(space(CONTROL_GAP_DP))
                     wifiDirectChannelControl(parent)
                     wifiChannelScanControls(parent)
@@ -4387,10 +4412,10 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             !wireless -> getString(R.string.connect_with_usb)
             else -> getString(R.string.connect_phone)
         }
-        parent.addView(button(actionBtnText, true) {
+        parent.addView(connectionSetupButton(actionBtnText, true) {
             if (running) openProjection()
             else connect(wireless)
-        }.apply { isEnabled = setupError == null }, matchButton(0, 56))
+        }.apply { isEnabled = setupError == null }, settingsButtonLayout())
     }
 
     private fun wirelessLinkControls(parent: LinearLayout) {

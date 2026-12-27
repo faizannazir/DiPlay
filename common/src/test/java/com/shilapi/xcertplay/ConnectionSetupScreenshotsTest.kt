@@ -5,10 +5,15 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.Switch
+import android.widget.TextView
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Locale
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,6 +67,31 @@ class ConnectionSetupScreenshotsTest {
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
                 )
                 content.layout(0, 0, widthPx, content.measuredHeight)
+
+                val texts = descendants(content).filterIsInstance<TextView>().filter { it !is Switch }.toList()
+                for (text in texts) {
+                    val layout = text.layout ?: error("Missing text layout: ${text.text}")
+                    assertTrue(text.text.toString(), layout.lineCount > 0)
+                    assertEquals("${case.filename}: ${text.text}", text.text.length, layout.getLineEnd(layout.lineCount - 1))
+                    for (line in 0 until layout.lineCount) {
+                        assertEquals("${case.filename}: ${text.text}", 0, layout.getEllipsisCount(line))
+                    }
+                    assertTrue(
+                        "${case.filename}: clipped vertically: ${text.text} (height=${text.height}, needed=${layout.height + text.compoundPaddingTop + text.compoundPaddingBottom})",
+                        text.height >= layout.height + text.compoundPaddingTop + text.compoundPaddingBottom,
+                    )
+                }
+                if (case.widthDp >= 850) {
+                    val methodRow = descendants(content).filterIsInstance<LinearLayout>()
+                        .first { row ->
+                            row.orientation == LinearLayout.HORIZONTAL &&
+                                row.childCount == 4 &&
+                                (0 until 4).all { row.getChildAt(it) is Button }
+                        }
+                    val heights = (0 until 4).map { methodRow.getChildAt(it).height }.toSet()
+                    assertEquals("${case.filename}: all 4 method buttons in one row must match height", 1, heights.size)
+                }
+
                 val bitmap = Bitmap.createBitmap(
                     content.width.coerceAtLeast(100),
                     content.height.coerceAtLeast(100),
@@ -82,6 +112,15 @@ class ConnectionSetupScreenshotsTest {
             }
         } finally {
             activity.finish()
+        }
+    }
+
+    private fun descendants(view: View): Sequence<View> = sequence {
+        yield(view)
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) {
+                yieldAll(descendants(view.getChildAt(index)))
+            }
         }
     }
 }
