@@ -1137,4 +1137,9 @@
     <string name="settings_cluster_song_worker_hint">Her güncellemede yeni bir yazıcı başlatmak yerine ADB üzerinden tek bir yazıcıyı çalışır tutar ve müzik kaynağı kimliğini aracın kendi yazılımından alır. Müzik kartı güncellenmiyorsa deneyin; zaten çalışıyorsa kapalı bırakın. Hemen uygulanır.</string>
     <string name="settings_ambient_short_beats">Kısa vuruşları koru</string>
     <string name="settings_ambient_short_beats_description">İki lamba güncellemesi arasına düşen bir vuruş da lambalara ulaşır. Lambalar daha sık yanıp sönebilir. Değişiklikler kaydedildikten sonra geçerli olur.</string>
+    <string name="settings_choose_connection_method">Bağlantı yöntemini seçin</string>
+    <string name="settings_guided_setup">Rehberli kurulum</string>
+    <string name="settings_connection_status_heading">Bağlantı durumu</string>
+    <string name="settings_usb_connection_method">USB Kablosu</string>
+    <string name="settings_usb_connection_method_desc">USB veri kablosu kullanarak basit ve kararlı kablolu bağlantı.</string>
 </resources>

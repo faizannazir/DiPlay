@@ -1139,4 +1139,9 @@
     <string name="settings_cluster_song_worker_hint">Mantiene attivo un solo processo di scrittura via ADB invece di avviarne uno a ogni aggiornamento, e prende l’ID della sorgente musicale dal software dell’auto. Provalo se la scheda musicale non si aggiorna; lascialo disattivato se funziona già. Si applica subito.</string>
     <string name="settings_ambient_short_beats">Mantieni i battiti brevi</string>
     <string name="settings_ambient_short_beats_description">Un battito che cade tra due aggiornamenti delle luci arriva comunque alle luci. Le luci possono pulsare più spesso. Le modifiche si applicano dopo il salvataggio.</string>
+    <string name="settings_choose_connection_method">Scegli il metodo di connessione</string>
+    <string name="settings_guided_setup">Configurazione guidata</string>
+    <string name="settings_connection_status_heading">Stato della connessione</string>
+    <string name="settings_usb_connection_method">Cavo USB</string>
+    <string name="settings_usb_connection_method_desc">Connessione cablata semplice e stabile tramite un cavo dati USB.</string>
 </resources>
